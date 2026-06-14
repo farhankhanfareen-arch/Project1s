@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StaffTrack — Employee Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Space Grotesk', 'sans-serif'],
+                        body: ['DM Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#FDF5EE', 100: '#FAE8D4', 200: '#F4CEA9',
+                            300: '#EDB07A', 400: '#E48C4E', 500: '#D4703A',
+                            600: '#B85A2D', 700: '#964525', 800: '#7A3A23', 900: '#65331F',
+                        },
+                        surface: {
+                            0: '#0A0A0C', 50: '#111114', 100: '#18181C',
+                            200: '#222228', 300: '#2C2C34', 400: '#3A3A44',
+                            500: '#50505C', 600: '#6E6E7A', 700: '#8E8E9A', 800: '#B0B0BA', 900: '#D4D4DA',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg: #0A0A0C;
+            --card: #18181C;
+            --card-hover: #222228;
+            --border: #2C2C34;
+            --text: #F0EDE8;
+            --muted: #8E8E9A;
+            --accent: #D4703A;
+            --accent-hover: #E48C4E;
+            --accent-glow: rgba(212, 112, 58, 0.15);
+            --danger: #EF4444;
+            --success: #22C55E;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+        /* Background orbs */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bg-orb-1 {
+            width: 500px; height: 500px;
+            background: var(--accent);
+            top: -150px; right: -100px;
+            animation: orbFloat1 20s ease-in-out infinite;
+        }
+        .bg-orb-2 {
+            width: 400px; height: 400px;
+            background: #2DD4BF;
+            bottom: -100px; left: -100px;
+            animation: orbFloat2 25s ease-in-out infinite;
+        }
+        .bg-orb-3 {
+            width: 300px; height: 300px;
+            background: #F59E0B;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation: orbFloat3 18s ease-in-out infinite;
+        }
+
+        @keyframes orbFloat1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-60px, 80px) scale(1.1); }
+            66% { transform: translate(40px, -40px) scale(0.9); }
+        }
+        @keyframes orbFloat2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(80px, -60px) scale(1.15); }
+        }
+        @keyframes orbFloat3 {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.08; }
+            50% { transform: translate(-40%, -60%) scale(1.2); opacity: 0.15; }
+        }
+
+        /* Card animations */
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(24px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .card-animate {
+            animation: cardIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* Modal */
+        @keyframes modalBgIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.92) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-bg { animation: modalBgIn 0.25s ease; }
+        .modal-content { animation: modalIn 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        /* Toast */
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(100%) scale(0.9); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateX(0) scale(1); }
+            to { opacity: 0; transform: translateX(100%) scale(0.9); }
+        }
+        .toast-in { animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .toast-out { animation: toastOut 0.3s ease forwards; }
+
+        /* Employee card */
+        .emp-card {
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+        }
+        .emp-card:hover {
+            border-color: rgba(212, 112, 58, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(212,112,58,0.1);
+        }
+        .emp-card .photo-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            overflow: hidden;
+        }
+        .emp-card .photo-wrap img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .emp-card:hover .photo-wrap img {
+            transform: scale(1.06);
+        }
+        .emp-card .photo-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(10,10,12,0.85) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Kebab menu */
+        .kebab-btn {
+            position: absolute;
+            top: 8px; right: 8px;
+            width: 32px; height: 32px;
+            background: rgba(10,10,12,0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 5;
+            transition: all 0.2s;
+            opacity: 0;
+        }
+        .emp-card:hover .kebab-btn { opacity: 1; }
+        .kebab-btn:hover { background: rgba(212, 112, 58, 0.3); border-color: rgba(212,112,58,0.4); }
+
+        .kebab-dropdown {
+            position: absolute;
+            top: 40px; right: 8px;
+            background: #222228;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 6px;
+            min-width: 180px;
+            z-index: 20;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+            opacity: 0;
+            transform: translateY(-8px) scale(0.95);
+            pointer-events: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .kebab-dropdown.open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+        .kebab-dropdown button {
+            width: 100%;
+            text-align: left;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .kebab-dropdown button:hover { background: rgba(255,255,255,0.06); }
+        .kebab-dropdown button.danger { color: var(--danger); }
+        .kebab-dropdown button.danger:hover { background: rgba(239,68,68,0.1); }
+        .kebab-dropdown .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 4px 8px;
+        }
+
+        /* Form inputs */
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .form-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .form-input::placeholder { color: var(--muted); }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.7);
+            cursor: pointer;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            padding: 12px 24px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(212,112,58,0.3); }
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-ghost {
+            padding: 12px 24px;
+            background: transparent;
+            color: var(--muted);
+            font-weight: 500;
+            font-family: 'DM Sans', sans-serif;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
+
+        /* Nav */
+        .nav-link {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s;
+            color: var(--muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+        .nav-link.active { color: var(--accent); background: var(--accent-glow); }
+
+        /* Stat pill */
+        .stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Payroll table */
+        .payroll-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        .payroll-table thead th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: var(--card);
+            z-index: 2;
+        }
+        .payroll-table tbody td {
+            padding: 14px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(44,44,52,0.5);
+            vertical-align: middle;
+        }
+        .payroll-table tbody tr { transition: background 0.15s; }
+        .payroll-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+        .payroll-table .total-row td {
+            border-top: 2px solid var(--accent);
+            border-bottom: none;
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 15px;
+        }
+
+        /* Detail modal tabs */
+        .detail-tab {
+            padding: 10px 20px;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--muted);
+            background: none;
+            border: none;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .detail-tab:hover { color: var(--text); }
+        .detail-tab.active { color: var(--accent); background: var(--accent-glow); }
+
+        /* Shift badge */
+        .shift-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            font-family: 'Space Grotesk', serif;
+            font-weight: 700;
+            font-size: 14px;
+            background: var(--accent-glow);
+            color: var(--accent);
+            border: 1px solid rgba(212,112,58,0.2);
+        }
+
+        /* Empty state */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            text-align: center;
+        }
+        .empty-icon {
+            width: 80px; height: 80px;
+            border-radius: 20px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        /* Mobile nav bottom bar */
+        @media (max-width: 768px) {
+            .kebab-btn { opacity: 1; }
+            .desktop-nav { display: none !important; }
+            .mobile-nav { display: flex !important; }
+        }
+        @media (min-width: 769px) {
+            .mobile-nav { display: none !important; }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Number highlight */
+        .num-positive { color: #22C55E; }
+        .num-negative { color: #EF4444; }
+        .num-zero { color: var(--muted); }
+    </style>
+</head>
+<body class="font-body">
+
+    <!-- Background orbs -->
+    <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
+
+    <!-- Toast container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-3 pointer-events-none" aria-live="polite"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 backdrop-blur-xl bg-[#0A0A0C]/80 border-b border-surface-300/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('home')">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center">
+                        <i class="fa-solid fa-users-gear text-white text-sm"></i>
+                    </div>
+                    <span class="font-display font-bold text-lg tracking-tight hidden sm:block">StaffTrack</span>
+                </div>
+
+                <!-- Desktop Nav -->
+                <nav class="desktop-nav flex items-center gap-1" role="navigation" aria-label="Main navigation">
+                    <a class="
