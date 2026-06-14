@@ -3,451 +3,601 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StaffTrack — Employee Management</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        display: ['Space Grotesk', 'sans-serif'],
-                        body: ['DM Sans', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#FDF5EE', 100: '#FAE8D4', 200: '#F4CEA9',
-                            300: '#EDB07A', 400: '#E48C4E', 500: '#D4703A',
-                            600: '#B85A2D', 700: '#964525', 800: '#7A3A23', 900: '#65331F',
-                        },
-                        surface: {
-                            0: '#0A0A0C', 50: '#111114', 100: '#18181C',
-                            200: '#222228', 300: '#2C2C34', 400: '#3A3A44',
-                            500: '#50505C', 600: '#6E6E7A', 700: '#8E8E9A', 800: '#B0B0BA', 900: '#D4D4DA',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <title>StaffTrack - Employee & Shift Management</title>
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <style>
         :root {
-            --bg: #0A0A0C;
-            --card: #18181C;
-            --card-hover: #222228;
-            --border: #2C2C34;
-            --text: #F0EDE8;
-            --muted: #8E8E9A;
-            --accent: #D4703A;
-            --accent-hover: #E48C4E;
-            --accent-glow: rgba(212, 112, 58, 0.15);
-            --danger: #EF4444;
-            --success: #22C55E;
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #64748b;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --radius: 12px;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
         body {
-            font-family: 'DM Sans', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            overflow-x: hidden;
+            background-color: var(--bg);
+            color: var(--text-main);
+            padding-bottom: 80px; /* Space for FABs/Mobile nav */
         }
 
-        /* Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
-
-        /* Background orbs */
-        .bg-orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(120px);
-            opacity: 0.12;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .bg-orb-1 {
-            width: 500px; height: 500px;
-            background: var(--accent);
-            top: -150px; right: -100px;
-            animation: orbFloat1 20s ease-in-out infinite;
-        }
-        .bg-orb-2 {
-            width: 400px; height: 400px;
-            background: #2DD4BF;
-            bottom: -100px; left: -100px;
-            animation: orbFloat2 25s ease-in-out infinite;
-        }
-        .bg-orb-3 {
-            width: 300px; height: 300px;
-            background: #F59E0B;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            animation: orbFloat3 18s ease-in-out infinite;
-        }
-
-        @keyframes orbFloat1 {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            33% { transform: translate(-60px, 80px) scale(1.1); }
-            66% { transform: translate(40px, -40px) scale(0.9); }
-        }
-        @keyframes orbFloat2 {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(80px, -60px) scale(1.15); }
-        }
-        @keyframes orbFloat3 {
-            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.08; }
-            50% { transform: translate(-40%, -60%) scale(1.2); opacity: 0.15; }
-        }
-
-        /* Card animations */
-        @keyframes cardIn {
-            from { opacity: 0; transform: translateY(24px) scale(0.96); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .card-animate {
-            animation: cardIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-
-        /* Modal */
-        @keyframes modalBgIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes modalIn {
-            from { opacity: 0; transform: scale(0.92) translateY(20px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .modal-bg { animation: modalBgIn 0.25s ease; }
-        .modal-content { animation: modalIn 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
-
-        /* Toast */
-        @keyframes toastIn {
-            from { opacity: 0; transform: translateX(100%) scale(0.9); }
-            to { opacity: 1; transform: translateX(0) scale(1); }
-        }
-        @keyframes toastOut {
-            from { opacity: 1; transform: translateX(0) scale(1); }
-            to { opacity: 0; transform: translateX(100%) scale(0.9); }
-        }
-        .toast-in { animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-        .toast-out { animation: toastOut 0.3s ease forwards; }
-
-        /* Employee card */
-        .emp-card {
-            position: relative;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            overflow: hidden;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            cursor: pointer;
-        }
-        .emp-card:hover {
-            border-color: rgba(212, 112, 58, 0.3);
-            transform: translateY(-4px);
-            box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(212,112,58,0.1);
-        }
-        .emp-card .photo-wrap {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 1;
-            overflow: hidden;
-        }
-        .emp-card .photo-wrap img {
-            width: 100%; height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .emp-card:hover .photo-wrap img {
-            transform: scale(1.06);
-        }
-        .emp-card .photo-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to top, rgba(10,10,12,0.85) 0%, transparent 50%);
-            pointer-events: none;
-        }
-
-        /* Kebab menu */
-        .kebab-btn {
-            position: absolute;
-            top: 8px; right: 8px;
-            width: 32px; height: 32px;
-            background: rgba(10,10,12,0.7);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 8px;
+        /* --- Header --- */
+        header {
+            background: var(--surface);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 5;
-            transition: all 0.2s;
-            opacity: 0;
-        }
-        .emp-card:hover .kebab-btn { opacity: 1; }
-        .kebab-btn:hover { background: rgba(212, 112, 58, 0.3); border-color: rgba(212,112,58,0.4); }
-
-        .kebab-dropdown {
-            position: absolute;
-            top: 40px; right: 8px;
-            background: #222228;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 6px;
-            min-width: 180px;
-            z-index: 20;
-            box-shadow: 0 16px 48px rgba(0,0,0,0.5);
-            opacity: 0;
-            transform: translateY(-8px) scale(0.95);
-            pointer-events: none;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .kebab-dropdown.open {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            pointer-events: all;
-        }
-        .kebab-dropdown button {
-            width: 100%;
-            text-align: left;
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 500;
-            transition: background 0.15s;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--text);
-            background: none;
-            border: none;
-            cursor: pointer;
-        }
-        .kebab-dropdown button:hover { background: rgba(255,255,255,0.06); }
-        .kebab-dropdown button.danger { color: var(--danger); }
-        .kebab-dropdown button.danger:hover { background: rgba(239,68,68,0.1); }
-        .kebab-dropdown .divider {
-            height: 1px;
-            background: var(--border);
-            margin: 4px 8px;
         }
 
-        /* Form inputs */
-        .form-input {
-            width: 100%;
-            padding: 12px 16px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            color: var(--text);
-            font-family: 'DM Sans', sans-serif;
-            font-size: 14px;
-            transition: all 0.2s;
-            outline: none;
-        }
-        .form-input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-glow);
-        }
-        .form-input::placeholder { color: var(--muted); }
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(0.7);
-            cursor: pointer;
-        }
-
-        /* Buttons */
-        .btn-primary {
-            padding: 12px 24px;
-            background: var(--accent);
-            color: #fff;
-            font-weight: 600;
-            font-family: 'DM Sans', sans-serif;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 14px;
-        }
-        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(212,112,58,0.3); }
-        .btn-primary:active { transform: translateY(0); }
-
-        .btn-ghost {
-            padding: 12px 24px;
-            background: transparent;
-            color: var(--muted);
-            font-weight: 500;
-            font-family: 'DM Sans', sans-serif;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 14px;
-        }
-        .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
-
-        /* Nav */
-        .nav-link {
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-weight: 500;
-            font-size: 14px;
-            transition: all 0.2s;
-            color: var(--muted);
-            cursor: pointer;
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
             display: flex;
             align-items: center;
             gap: 8px;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-        .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.04); }
-        .nav-link.active { color: var(--accent); background: var(--accent-glow); }
-
-        /* Stat pill */
-        .stat-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
         }
 
-        /* Payroll table */
-        .payroll-table { width: 100%; border-collapse: separate; border-spacing: 0; }
-        .payroll-table thead th {
-            padding: 14px 16px;
-            text-align: left;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--muted);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            background: var(--card);
-            z-index: 2;
-        }
-        .payroll-table tbody td {
-            padding: 14px 16px;
-            font-size: 14px;
-            border-bottom: 1px solid rgba(44,44,52,0.5);
-            vertical-align: middle;
-        }
-        .payroll-table tbody tr { transition: background 0.15s; }
-        .payroll-table tbody tr:hover { background: rgba(255,255,255,0.02); }
-        .payroll-table .total-row td {
-            border-top: 2px solid var(--accent);
-            border-bottom: none;
-            font-weight: 700;
-            color: var(--accent);
-            font-size: 15px;
-        }
-
-        /* Detail modal tabs */
-        .detail-tab {
-            padding: 10px 20px;
-            font-weight: 600;
-            font-size: 13px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-            color: var(--muted);
+        .nav-btn {
             background: none;
             border: none;
-            font-family: 'DM Sans', sans-serif;
-        }
-        .detail-tab:hover { color: var(--text); }
-        .detail-tab.active { color: var(--accent); background: var(--accent-glow); }
-
-        /* Shift badge */
-        .shift-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 36px; height: 36px;
-            border-radius: 10px;
-            font-family: 'Space Grotesk', serif;
-            font-weight: 700;
-            font-size: 14px;
-            background: var(--accent-glow);
-            color: var(--accent);
-            border: 1px solid rgba(212,112,58,0.2);
+            font-size: 1.1rem;
+            color: var(--secondary);
+            cursor: pointer;
         }
 
-        /* Empty state */
-        .empty-state {
+        /* --- Layout --- */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            margin: 1.5rem 0 0.75rem 0;
+            font-weight: 600;
+            color: var(--text-light);
             display: flex;
-            flex-direction: column;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
-            padding: 80px 20px;
+        }
+
+        /* --- Views --- */
+        .view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Employee List --- */
+        .employee-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+        }
+
+        .employee-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .employee-card:active {
+            transform: scale(0.98);
+        }
+
+        .emp-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 0.5rem;
+            border: 3px solid var(--bg);
+        }
+
+        .emp-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .emp-role {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* --- Dashboard --- */
+        .profile-header {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .profile-avatar-lg {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+        }
+
+        .profile-info h2 {
+            font-size: 1.25rem;
+        }
+        .profile-info p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 1rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
             text-align: center;
         }
-        .empty-icon {
-            width: 80px; height: 80px;
-            border-radius: 20px;
-            background: var(--card);
-            border: 1px solid var(--border);
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0.25rem 0;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 32px;
-            color: var(--muted);
-            margin-bottom: 20px;
+            gap: 8px;
+            font-size: 0.9rem;
         }
 
-        /* Mobile nav bottom bar */
-        @media (max-width: 768px) {
-            .kebab-btn { opacity: 1; }
-            .desktop-nav { display: none !important; }
-            .mobile-nav { display: flex !important; }
-        }
-        @media (min-width: 769px) {
-            .mobile-nav { display: none !important; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: var(--surface); color: var(--primary); border: 1px solid var(--primary); }
+        .btn-danger { background: #fee2e2; color: var(--danger); }
+
+        /* --- Lists (Shifts/Advances) --- */
+        .list-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
         }
 
-        /* Reduced motion */
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                transition-duration: 0.01ms !important;
-            }
+        .list-item {
+            background: var(--surface);
+            padding: 1rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        /* Number highlight */
-        .num-positive { color: #22C55E; }
-        .num-negative { color: #EF4444; }
-        .num-zero { color: var(--muted); }
+        .list-item-left h4 {
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+        .list-item-left p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .list-item-right {
+            text-align: right;
+        }
+        .tag {
+            background: var(--bg);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .amount {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .income { color: var(--success); }
+        .expense { color: var(--danger); }
+
+        /* --- Reports --- */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            font-size: 0.9rem;
+        }
+        .report-table th, .report-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--bg);
+        }
+        .report-table th {
+            background: #f8fafc;
+            font-weight: 600;
+        }
+        .report-total {
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+        }
+
+        /* --- Floating Action Button --- */
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.4);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 90;
+        }
+
+        /* --- Modals --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: flex-end; /* Mobile sheet style */
+            z-index: 200;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        
+        .modal {
+            background: var(--surface);
+            width: 100%;
+            max-width: 600px; /* Desktop constraint */
+            margin: 0 auto;
+            border-radius: 20px 20px 0 0;
+            padding: 1.5rem;
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @media(min-width: 600px) {
+            .modal-overlay { align-items: center; }
+            .modal { border-radius: var(--radius); }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .modal-title { font-size: 1.25rem; font-weight: 700; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light); }
+
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-main); }
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+        .form-input:focus { border-color: var(--primary); ring: 2px var(--primary); }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #333;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 300;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
     </style>
 </head>
-<body class="font-body">
-
-    <!-- Background orbs -->
-    <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
-    <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
-    <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
-
-    <!-- Toast container -->
-    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-3 pointer-events-none" aria-live="polite"></div>
+<body>
 
     <!-- Header -->
-    <header class="sticky top-0 z-50 backdrop-blur-xl bg-[#0A0A0C]/80 border-b border-surface-300/50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                <!-- Logo -->
-                <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('home')">
-                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center">
-                        <i class="fa-solid fa-users-gear text-white text-sm"></i>
-                    </div>
-                    <span class="font-display font-bold text-lg tracking-tight hidden sm:block">StaffTrack</span>
-                </div>
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-users-gear"></i> StaffTrack
+        </div>
+        <div>
+            <button class="nav-btn" onclick="app.showReports()"><i class="fa-solid fa-chart-pie"></i></button>
+            <button class="nav-btn" onclick="app.goHome()"><i class="fa-solid fa-house"></i></button>
+        </div>
+    </header>
 
-                <!-- Desktop Nav -->
-                <nav class="desktop-nav flex items-center gap-1" role="navigation" aria-label="Main navigation">
-                    <a class="
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- VIEW: Employee List -->
+        <div id="view-list" class="view active">
+            <div class="section-title">
+                <span>Team Members</span>
+            </div>
+            <div class="employee-grid" id="employee-grid">
+                <!-- Employee Cards Injected Here -->
+            </div>
+            <button class="fab" onclick="app.openModal('modal-employee')">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+
+        <!-- VIEW: Employee Dashboard -->
+        <div id="view-dashboard" class="view">
+            <button class="nav-btn" style="margin-bottom: 1rem;" onclick="app.goHome()">
+                <i class="fa-solid fa-arrow-left"></i> Back to List
+            </button>
+
+            <div class="profile-header">
+                <img src="" id="dash-photo" class="profile-avatar-lg" alt="Profile">
+                <div class="profile-info">
+                    <h2 id="dash-name">Employee Name</h2>
+                    <p id="dash-contact">Contact Info</p>
+                    <p>Rate: $<span id="dash-rate">0</span>/shift</p>
+                </div>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-shifts">0</div>
+                    <div class="stat-label">Total Shifts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value income" id="stat-earning">$0</div>
+                    <div class="stat-label">Total Earnings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value expense" id="stat-advance">$0</div>
+                    <div class="stat-label">Advance Paid</div>
+                </div>
+                <div class="stat-card" style="background: var(--primary); color: white;">
+                    <div class="stat-value" id="stat-balance">$0</div>
+                    <div class="stat-label">Net Due</div>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <button class="btn btn-primary" onclick="app.openShiftModal()">
+                    <i class="fa-solid fa-calendar-plus"></i> Add Shift
+                </button>
+                <button class="btn btn-secondary" onclick="app.openAdvanceModal()">
+                    <i class="fa-solid fa-money-bill-transfer"></i> Add Advance
+                </button>
+            </div>
+
+            <div class="section-title">Recent Shifts</div>
+            <div class="list-group" id="shift-list">
+                <!-- Shifts Injected Here -->
+            </div>
+
+            <div class="section-title">Advance History</div>
+            <div class="list-group" id="advance-list">
+                <!-- Advances Injected Here -->
+            </div>
+        </div>
+
+        <!-- VIEW: Reports -->
+        <div id="view-reports" class="view">
+            <button class="nav-btn" style="margin-bottom: 1rem;" onclick="app.goHome()">
+                <i class="fa-solid fa-arrow-left"></i> Back
+            </button>
+            <div class="section-title">Monthly Payment Summary</div>
+            
+            <div style="overflow-x: auto;">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Shifts</th>
+                            <th>Gross Pay</th>
+                            <th>Advances</th>
+                            <th>Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody id="report-body">
+                        <!-- Report rows -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-title" style="margin-top: 2rem;">Date-wise Shift Log</div>
+            <div class="list-group" id="date-wise-log">
+                <!-- Logs -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL: Add Employee -->
+    <div class="modal-overlay" id="modal-employee">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Employee</h3>
+                <button class="close-btn" onclick="app.closeModal('modal-employee')">&times;</button>
+            </div>
+            <form onsubmit="app.handleAddEmployee(event)">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="name" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contact (Phone/Email)</label>
+                    <input type="text" name="contact" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Rate per Shift ($)</label>
+                    <input type="number" name="rate" class="form-input" required min="0">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%">Save Profile</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Add Shift -->
+    <div class="modal-overlay" id="modal-shift">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Shift</h3>
+                <button class="close-btn" onclick="app.closeModal('modal-shift')">&times;</button>
+            </div>
+            <form onsubmit="app.handleAddShift(event)">
+                <input type="hidden" name="empId" id="shift-emp-id">
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="date" id="shift-date" class="form-input" required onchange="app.updateShiftNumber()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Shift Number (Auto-calculated)</label>
+                    <input type="text" name="shiftNumDisplay" id="shift-roman" class="form-input" readonly style="background: #f1f5f9;">
+                    <input type="hidden" name="shiftNumVal" id="shift-int-val">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Customer Name</label>
+                    <input type="text" name="customer" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Place / Location</label>
+                    <input type="text" name="place" class="form-input" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%">Add Shift</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Add Advance -->
+    <div class="modal-overlay" id="modal-advance">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Advance Payment</h3>
+                <button class="close-btn" onclick="app.closeModal('modal-advance')">&times;</button>
+            </div>
+            <form onsubmit="app.handleAddAdvance(event)">
+                <input type="hidden" name="empId" id="advance-emp-id">
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount ($)</label>
+                    <input type="number" name="amount" class="form-input" required min="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Note / Reason</label>
+                    <input type="text" name="note" class="form-input" placeholder="e.g. Travel expense">
+                </div>
+                <button type="submit" class="btn btn-danger" style="width: 100%">Record Payment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">Action Successful</div>
+
+    <script>
+        /**
+         * Database Simulation using localStorage
+         * Structure:
+         * - employees: [{ id, name, contact, rate, photo }]
+         * - shifts: [{ id, empId, date, place, customer, romanNumeral, intVal }]
+         * - advances: [{ id, empId, date, amount, note }]
+         */
+
+        const Utils = {
+            generateId: () => Date.now().toString(36) + Math.random().toString(36).substr(2),
+            
+            toRoman: (num) => {
+                if (num <= 0) return '';
+                const lookup = {M:1000,CM:900,D:500,CD:400,C:100,XC:90,L:50,XL:40,X:10,IX:9,V:5,IV:4,I:1};
+                let roman = '', i;
+                for ( i in lookup ) {
+                    while ( num >= lookup[i] ) {
+                        roman += i;
+                        num -= lookup[i]
